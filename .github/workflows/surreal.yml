@@ -1,0 +1,27 @@
+name: SurrealDB
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        store: ['memory', 'surrealkv:/tmp/bookings']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: |
+          docker run -d --name surreal -p 8000:8000 surrealdb/surrealdb:v4.0.2 start --user root --pass root ${{ matrix.store }}
+          curl -s --retry 30 --retry-all-errors --retry-delay 1 http://localhost:8000/version
+      - run: python surreal.py
+      - if: failure()
+        run: docker logs surreal | tail -30
