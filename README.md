@@ -36,6 +36,36 @@ EXCLUDE USING gist (room WITH =, tstzrange(starts, ends) WITH &&);
 
 Ten people at exactly the same moment is much harder than a normal day, so 497 against 500 means nothing. A normal day brings fewer doubles, not none. Program and database ran on one GitHub machine, so take the times as a comparison only.
 
+## The same on SurrealDB 4
+
+[SurrealDB](https://surrealdb.com) is a newer database with a query language close to SQL. I asked it the same question: ten connections, 500 rooms, version 4.0.2, with the data in memory and on disk (SurrealKV).
+
+| Way | Two people in one room, of 500: memory | Disk |
+|---|---|---|
+| Look first, then save | 500 | 500 |
+| Both in one statement | 256 | 265 |
+| Both in one transaction | 270 | 276 |
+| `FOR UPDATE` on the room, then look | 266 | 258 |
+| Unique index on the start time | 500 | 500 |
+| Write to the room, then look | 0 | 0 |
+| Look first, `SERIALIZABLE` | 0 | not offered |
+| Unique quarter hours | 0 | 0 |
+
+**`FOR UPDATE` is the trap if you come from PostgreSQL.** There it locks the room and the next person waits. In SurrealDB nobody waits: [its documentation](https://surrealdb.com/docs/learn/querying/concepts-and-guides/transactions) says that no lock is taken. The database only checks at the end whether somebody has changed the room in the meantime. Here everybody just reads it, so nothing is found, and two people get in about as often as without it.
+
+One write to the room repairs it, because two people can't write to one record at the same time:
+
+```sql
+BEGIN;
+UPDATE room:5 SET asked += 1;
+-- look, and save if the hour is free
+COMMIT;
+```
+
+The one who was slower gets a conflict error, and the program has to start the transaction again. For 500 rooms that happened 7,122 times on disk, and 984 times with the quarter hours. In memory you can have `BEGIN ISOLATION LEVEL SERIALIZABLE` instead, and then the look itself is protected. SurrealKV refuses it with an error.
+
+All numbers are in [results-surreal.json](results-surreal.json), the program is [surreal.py](surreal.py). It ran on one of GitHub's machines on 26 December 2026. [test_surreal.py](test_surreal.py) makes the two people look before either has saved, so it doesn't depend on luck: the first five ways let two people in every time, the others never.
+
 ## Run it
 
 You need PostgreSQL 18 or newer and Python 3.11 or newer. **It deletes tables called `bookings`, `rooms` and `quarters`, so give it an empty database.**
@@ -48,5 +78,13 @@ python measure.py           # everything above, takes about five minutes
 ```
 
 The nine ways are in [ways.py](ways.py). The tests run on every change, on both versions.
+
+For SurrealDB, also with an empty database, on Python alone:
+
+```bash
+export SURREAL=localhost:8000   # started with --user root --pass root
+python -m unittest test_surreal
+python surreal.py               # about seven minutes
+```
 
 MIT licence.
