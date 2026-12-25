@@ -28,7 +28,8 @@ def one_statement(db, wish):
     return db.execute(f"""
         INSERT INTO bookings (room, starts, ends)
         SELECT %(room)s, %(starts)s, %(ends)s
-        WHERE NOT EXISTS ({TAKEN})""", wish).rowcount == 1
+        WHERE NOT EXISTS ({TAKEN})
+        """, wish).rowcount == 1
 
 
 def lock_the_room(db, wish):
@@ -73,11 +74,13 @@ WAYS = {
         'CREATE TABLE quarters (room int, quarter timestamptz, PRIMARY KEY (room, quarter))',)),
     'Exclusion constraint': Way(just_save, ("""
         ALTER TABLE bookings ADD CONSTRAINT one_at_a_time
-        EXCLUDE USING gist (room WITH =, tstzrange(starts, ends) WITH &&)""",)),
+        EXCLUDE USING gist (room WITH =, tstzrange(starts, ends) WITH &&)
+        """,)),
     'WITHOUT OVERLAPS': Way(just_save, ("""
         ALTER TABLE bookings
         ADD COLUMN during tstzrange GENERATED ALWAYS AS (tstzrange(starts, ends)) STORED,
-        ADD CONSTRAINT one_at_a_time UNIQUE (room, during WITHOUT OVERLAPS)""",)),
+        ADD CONSTRAINT one_at_a_time UNIQUE (room, during WITHOUT OVERLAPS)
+        """,)),
 }
 
 
@@ -110,4 +113,5 @@ def doubles(db):
     """In how many rooms do two bookings share time?"""
     return db.execute("""
         SELECT count(DISTINCT a.room) FROM bookings a JOIN bookings b
-        ON a.room = b.room AND a.ctid < b.ctid AND a.starts < b.ends AND a.ends > b.starts""").fetchone()[0]
+        ON a.room = b.room AND a.ctid < b.ctid AND a.starts < b.ends AND a.ends > b.starts
+        """).fetchone()[0]
