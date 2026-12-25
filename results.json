@@ -1,0 +1,124 @@
+[
+ {
+  "postgresql": "18.7",
+  "people": 10,
+  "rounds": 500,
+  "ways": {
+   "Look first, then save": {
+    "double": 499,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.84
+   },
+   "Both in one statement": {
+    "double": 485,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.65
+   },
+   "Look first, repeatable read": {
+    "double": 497,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.84
+   },
+   "Unique start time": {
+    "double": 500,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.64
+   },
+   "Lock the room, then look": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.99
+   },
+   "Look first, serializable": {
+    "double": 0,
+    "empty": 0,
+    "again": 3832,
+    "alone_ms": 0.84
+   },
+   "Unique quarter hours": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.81
+   },
+   "Exclusion constraint": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.68
+   },
+   "WITHOUT OVERLAPS": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.65
+   }
+  }
+ },
+ {
+  "postgresql": "19.0",
+  "people": 10,
+  "rounds": 500,
+  "ways": {
+   "Look first, then save": {
+    "double": 497,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.83
+   },
+   "Both in one statement": {
+    "double": 496,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.64
+   },
+   "Look first, repeatable read": {
+    "double": 500,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.83
+   },
+   "Unique start time": {
+    "double": 500,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.63
+   },
+   "Lock the room, then look": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 1.0
+   },
+   "Look first, serializable": {
+    "double": 0,
+    "empty": 0,
+    "again": 4017,
+    "alone_ms": 0.84
+   },
+   "Unique quarter hours": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.84
+   },
+   "Exclusion constraint": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.69
+   },
+   "WITHOUT OVERLAPS": {
+    "double": 0,
+    "empty": 0,
+    "again": 0,
+    "alone_ms": 0.69
+   }
+  }
+ }
+]
