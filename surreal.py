@@ -1,4 +1,4 @@
-"""The same question for SurrealDB 4: ten people want one room at the same moment. python surreal.py > results-surreal.json"""
+"""The same question for SurrealDB 4: ten people want one room at the same moment. python surreal.py prints one block of results-surreal.json."""
 import base64
 import json
 import os
@@ -122,7 +122,10 @@ def rush(name, rounds=ROUNDS, people=PEOPLE, pause=''):
 
 
 if __name__ == '__main__':
-    out = {'people': PEOPLE, 'rounds': ROUNDS, 'ways': {}}
+    line = HTTPConnection(os.environ.get('SURREAL', 'localhost:8000'))
+    line.request('GET', '/version')
+    version = line.getresponse().read().decode().removeprefix('surrealdb-')
+    out = {'surrealdb': version, 'store': os.environ.get('STORE', 'unknown'), 'people': PEOPLE, 'rounds': ROUNDS, 'ways': {}}
     for name in WAYS:
         out['ways'][name] = rush(name)
         print(name, out['ways'][name], file=sys.stderr, flush=True)
