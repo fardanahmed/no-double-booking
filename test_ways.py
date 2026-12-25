@@ -1,0 +1,59 @@
+"""python -m unittest: the plain cases, and one booking that is half saved while the next one arrives."""
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+
+import psycopg
+from psycopg.errors import SerializationFailure
+
+from ways import WAYS, begin, book, doubles, prepare
+
+LETS_TWO_IN = {'Look first, then save', 'Both in one statement', 'Look first, repeatable read', 'Unique start time'}
+
+
+def wish(minutes, room=1):
+    starts = datetime(2027, 3, 30, 10, tzinfo=UTC) + timedelta(minutes=minutes)
+    return {'room': room, 'starts': starts, 'ends': starts + timedelta(hours=1)}
+
+
+class Ways(unittest.TestCase):
+    def setUp(self):
+        self.one, self.two, self.watch = (psycopg.connect(autocommit=True) for _ in range(3))
+        for db in (self.one, self.two, self.watch):
+            self.addCleanup(db.close)
+
+    def ready(self, way):
+        prepare(self.watch, way)
+        if 'rooms' in ' '.join(way.rules):
+            self.watch.execute('INSERT INTO rooms VALUES (1), (2)')
+
+    def test_one_after_the_other(self):
+        for name, way in WAYS.items():
+            with self.subTest(name):
+                self.ready(way)
+                self.assertTrue(book(self.one, way, wish(0)))
+                self.assertFalse(book(self.two, way, wish(0)), 'the same time')
+                self.assertEqual(book(self.two, way, wish(15)), name == 'Unique start time', 'a time that overlaps')
+                self.assertTrue(book(self.two, way, wish(75)), 'after it')
+                self.assertTrue(book(self.two, way, wish(-60)), 'ends when the first one starts')
+                self.assertTrue(book(self.two, way, wish(0, room=2)), 'another room')
+
+    def test_the_second_arrives_while_the_first_is_half_saved(self):
+        for name, way in WAYS.items():
+            with self.subTest(name), ThreadPoolExecutor() as pool:
+                self.ready(way)
+                try:
+                    with self.one.transaction():
+                        begin(self.one, way)
+                        self.assertTrue(way.save(self.one, wish(0)))
+                        second = pool.submit(book, self.two, way, wish(15))
+                        while not (second.done() or self.watch.execute('SELECT 1 FROM pg_locks WHERE NOT granted').fetchone()):
+                            pass
+                except SerializationFailure:
+                    pass  # The second one was faster, and the first has to start again.
+                second.result()
+                self.assertEqual(doubles(self.watch), name in LETS_TWO_IN)
+
+
+if __name__ == '__main__':
+    unittest.main()
