@@ -4,17 +4,17 @@ Ten people want the same room at the same moment. I tried nine ways to let only 
 
 | Way | Two people in one room, of 500 | One booking, alone |
 |---|---|---|
-| Look first, then save | 497 | 0.83 ms |
-| Both in one statement (`WHERE NOT EXISTS`) | 496 | 0.64 ms |
-| Look first, `REPEATABLE READ` | 500 | 0.83 ms |
-| Unique index on the start time | 500 | 0.63 ms |
-| Lock the room, then look | 0 | 1.00 ms |
-| Look first, `SERIALIZABLE` | 0 | 0.84 ms |
-| Unique quarter hours | 0 | 0.84 ms |
-| Exclusion constraint | 0 | 0.69 ms |
-| `WITHOUT OVERLAPS`, since PostgreSQL 18 | 0 | 0.69 ms |
+| Look first, then save | 497 | 1.26 ms |
+| Both in one statement (`WHERE NOT EXISTS`) | 480 | 0.95 ms |
+| Look first, `REPEATABLE READ` | 497 | 1.28 ms |
+| Unique index on the start time | 500 | 0.95 ms |
+| Lock the room, then look | 0 | 1.54 ms |
+| Look first, `SERIALIZABLE` | 0 | 1.26 ms |
+| Unique quarter hours | 0 | 1.29 ms |
+| Exclusion constraint | 0 | 0.99 ms |
+| `WITHOUT OVERLAPS`, since PostgreSQL 18 | 0 | 1.00 ms |
 
-The numbers are from PostgreSQL 19. Those from 18 are in [results.json](results.json) and say the same.
+The numbers are from PostgreSQL 19. Those from 18 are in [results.json](results.json): the same four let two people in.
 
 **I would take the exclusion constraint.** It is one rule in the database, it can leave out cancelled bookings, and no program can forget it.
 
@@ -28,10 +28,13 @@ EXCLUDE USING gist (room WITH =, tstzrange(starts, ends) WITH &&);
 ## What was measured
 
 - Ten connections, 500 rooms, one round for each room. In every round the ten ask for one hour that starts at 10:00, 10:15, 10:30 or 10:45. Each of these overlaps all the others, so one booking is right.
-- `SERIALIZABLE` lets nobody in twice, but PostgreSQL stops transactions and the program has to start them again: 4,017 times in 500 rounds.
+- `SERIALIZABLE` lets nobody in twice, but PostgreSQL stops transactions and the program has to start them again: 3,354 times in 500 rounds.
+- Lock and `SERIALIZABLE` only hold when every program that saves a booking uses them. The lock also needs `READ COMMITTED`, the default. The tests show both.
+- The two rules in the database ran with `ON CONFLICT DO NOTHING`. With a plain `INSERT` nobody gets in twice either, but the ten people block each other until PostgreSQL stops one: 2,547 ms for a round in place of 6 ms, and 135 of 500 requests ended with a deadlock error (50 rounds).
+- Adding the exclusion constraint to a table with 100,000 bookings took 1.9 seconds. The table is locked for that time.
 - The time is the middle one of 2,000 bookings by one person, with 100,000 bookings in the table, saving to disk included.
 
-Ten people at exactly the same moment is much harder than a normal day. A normal day brings fewer doubles, not none. Program and database ran on one GitHub machine, so take the times as a comparison only.
+Ten people at exactly the same moment is much harder than a normal day, so 497 against 500 means nothing. A normal day brings fewer doubles, not none. Program and database ran on one GitHub machine, so take the times as a comparison only.
 
 ## Run it
 
@@ -41,7 +44,7 @@ You need PostgreSQL 18 or newer and Python 3.11 or newer. **It deletes tables ca
 pip install -r requirements.txt
 export PGHOST=localhost PGUSER=postgres PGDATABASE=empty
 python -m unittest          # each way, with one booking half saved while the next one arrives
-python measure.py           # the table above, takes about a minute
+python measure.py           # everything above, takes about five minutes
 ```
 
 The nine ways are in [ways.py](ways.py). The tests run on every change, on both versions.

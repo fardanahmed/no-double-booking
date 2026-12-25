@@ -5,60 +5,76 @@
   "rounds": 500,
   "ways": {
    "Look first, then save": {
-    "double": 499,
+    "double": 497,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.84
+    "round_ms": 7.4,
+    "alone_ms": 0.92
    },
    "Both in one statement": {
     "double": 485,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.65
+    "round_ms": 8.4,
+    "alone_ms": 0.71
    },
    "Look first, repeatable read": {
-    "double": 497,
+    "double": 500,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.84
+    "round_ms": 8.8,
+    "alone_ms": 0.91
    },
    "Unique start time": {
     "double": 500,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.64
+    "round_ms": 5.9,
+    "alone_ms": 0.71
    },
    "Lock the room, then look": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.99
+    "round_ms": 12.2,
+    "alone_ms": 1.12
    },
    "Look first, serializable": {
     "double": 0,
     "empty": 0,
-    "again": 3832,
-    "alone_ms": 0.84
+    "again": 5321,
+    "round_ms": 12.3,
+    "alone_ms": 0.93
    },
    "Unique quarter hours": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.81
+    "round_ms": 8.4,
+    "alone_ms": 0.94
    },
    "Exclusion constraint": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.68
+    "round_ms": 4.6,
+    "alone_ms": 0.73
    },
    "WITHOUT OVERLAPS": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.65
+    "round_ms": 4.3,
+    "alone_ms": 0.73
    }
-  }
+  },
+  "plain insert, 50 rounds": {
+   "double": 0,
+   "empty": 0,
+   "again": 189,
+   "round_ms": 3667.4
+  },
+  "adding the rule, ms": 1356
  },
  {
   "postgresql": "19.0",
@@ -69,56 +85,72 @@
     "double": 497,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.83
+    "round_ms": 7.7,
+    "alone_ms": 1.26
    },
    "Both in one statement": {
-    "double": 496,
+    "double": 480,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.64
+    "round_ms": 6.1,
+    "alone_ms": 0.95
    },
    "Look first, repeatable read": {
-    "double": 500,
+    "double": 497,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.83
+    "round_ms": 7.6,
+    "alone_ms": 1.28
    },
    "Unique start time": {
     "double": 500,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.63
+    "round_ms": 6.9,
+    "alone_ms": 0.95
    },
    "Lock the room, then look": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 1.0
+    "round_ms": 11.8,
+    "alone_ms": 1.54
    },
    "Look first, serializable": {
     "double": 0,
     "empty": 0,
-    "again": 4017,
-    "alone_ms": 0.84
+    "again": 3354,
+    "round_ms": 12.9,
+    "alone_ms": 1.26
    },
    "Unique quarter hours": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.84
+    "round_ms": 8.7,
+    "alone_ms": 1.29
    },
    "Exclusion constraint": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.69
+    "round_ms": 6.0,
+    "alone_ms": 0.99
    },
    "WITHOUT OVERLAPS": {
     "double": 0,
     "empty": 0,
     "again": 0,
-    "alone_ms": 0.69
+    "round_ms": 5.8,
+    "alone_ms": 1.0
    }
-  }
+  },
+  "plain insert, 50 rounds": {
+   "double": 0,
+   "empty": 0,
+   "again": 135,
+   "round_ms": 2547.3
+  },
+  "adding the rule, ms": 1851
  }
 ]

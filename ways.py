@@ -11,7 +11,8 @@ CREATE TABLE bookings (
   starts timestamptz NOT NULL,
   ends timestamptz NOT NULL,
   CHECK (starts < ends)
-)"""
+)
+"""
 INDEX = 'CREATE INDEX ON bookings (room, starts)'
 TAKEN = 'SELECT 1 FROM bookings WHERE room = %(room)s AND starts < %(ends)s AND ends > %(starts)s'
 SAVE = 'INSERT INTO bookings (room, starts, ends) VALUES (%(room)s, %(starts)s, %(ends)s)'
