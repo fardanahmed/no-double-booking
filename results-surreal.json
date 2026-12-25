@@ -1,0 +1,96 @@
+[
+ {
+  "surrealdb": "4.0.2",
+  "store": "memory",
+  "people": 10,
+  "rounds": 500,
+  "ways": {
+   "Look first, then save": {
+    "double": 500,
+    "empty": 0,
+    "again": 0
+   },
+   "Both in one statement": {
+    "double": 256,
+    "empty": 0,
+    "again": 0
+   },
+   "Both in one transaction": {
+    "double": 270,
+    "empty": 0,
+    "again": 0
+   },
+   "FOR UPDATE on the room, then look": {
+    "double": 266,
+    "empty": 0,
+    "again": 0
+   },
+   "Unique index on the start time": {
+    "double": 500,
+    "empty": 0,
+    "again": 0
+   },
+   "Write to the room, then look": {
+    "double": 0,
+    "empty": 0,
+    "again": 4564
+   },
+   "Look first, SERIALIZABLE": {
+    "double": 0,
+    "empty": 0,
+    "again": 843
+   },
+   "Unique quarter hours": {
+    "double": 0,
+    "empty": 0,
+    "again": 827
+   }
+  }
+ },
+ {
+  "surrealdb": "4.0.2",
+  "store": "surrealkv",
+  "people": 10,
+  "rounds": 500,
+  "ways": {
+   "Look first, then save": {
+    "double": 500,
+    "empty": 0,
+    "again": 0
+   },
+   "Both in one statement": {
+    "double": 265,
+    "empty": 0,
+    "again": 0
+   },
+   "Both in one transaction": {
+    "double": 276,
+    "empty": 0,
+    "again": 0
+   },
+   "FOR UPDATE on the room, then look": {
+    "double": 258,
+    "empty": 0,
+    "again": 0
+   },
+   "Unique index on the start time": {
+    "double": 500,
+    "empty": 0,
+    "again": 0
+   },
+   "Write to the room, then look": {
+    "double": 0,
+    "empty": 0,
+    "again": 7122
+   },
+   "Look first, SERIALIZABLE": {
+    "refused": "The isolation level SERIALIZABLE is not available on this datastore"
+   },
+   "Unique quarter hours": {
+    "double": 0,
+    "empty": 0,
+    "again": 984
+   }
+  }
+ }
+]
