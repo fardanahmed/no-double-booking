@@ -4,7 +4,6 @@ import json
 import os
 import sys
 import threading
-import time
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from http.client import HTTPConnection
@@ -13,7 +12,6 @@ PEOPLE, ROUNDS = 10, 500
 DAY = datetime(2027, 3, 30, 10, tzinfo=UTC)
 
 TABLES = """
-DEFINE NAMESPACE IF NOT EXISTS test; USE NS test; DEFINE DATABASE IF NOT EXISTS test; USE NS test DB test;
 REMOVE TABLE IF EXISTS booking; REMOVE TABLE IF EXISTS room; REMOVE TABLE IF EXISTS quarter;
 DEFINE TABLE booking; DEFINE TABLE room; DEFINE TABLE quarter;
 DEFINE INDEX by_room ON booking FIELDS room, starts;
@@ -97,6 +95,7 @@ def prepare(db, name, rooms):
 def rush(name, rounds=ROUNDS, people=PEOPLE, pause=''):
     """Every round is a new room. They start at 10:00, 10:15, 10:30 or 10:45, for an hour, so only one can have it."""
     db = Database()
+    db.run('DEFINE NAMESPACE IF NOT EXISTS test; USE NS test; DEFINE DATABASE IF NOT EXISTS test;')
     prepare(db, name, rounds)
     ready, again, broken = threading.Barrier(people), [], []
 
@@ -110,18 +109,16 @@ def rush(name, rounds=ROUNDS, people=PEOPLE, pause=''):
             broken.append(error)
             ready.abort()
 
-    start = time.perf_counter()
     crowd = [threading.Thread(target=person, args=[n]) for n in range(people)]
     for one in crowd:
         one.start()
     for one in crowd:
         one.join()
-    took = time.perf_counter() - start
     real = [error for error in broken if not isinstance(error, threading.BrokenBarrierError)]
     if real:
-        return {'refused': str(real[0])[:200]}
+        return {'refused': str(real[0]).split('; it offers')[0]}
     rooms = Counter(db.run('SELECT VALUE room FROM booking;')[0])
-    return {'double': sum(n > 1 for n in rooms.values()), 'empty': rounds - len(rooms), 'again': len(again), 'round_ms': round(took / rounds * 1000, 1)}
+    return {'double': sum(n > 1 for n in rooms.values()), 'empty': rounds - len(rooms), 'again': len(again)}
 
 
 if __name__ == '__main__':
